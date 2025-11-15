@@ -1,0 +1,47 @@
+{
+  "$schema": "../../umbraco-package-schema.json",
+  "name": "Font Awesome Property Editors",
+  "version": "3.0.0",
+  "extensions": [
+    {
+      "type": "propertyEditorUi",
+      "alias": "FaIcon.PropertyEditorUi",
+      "name": "Font Awesome Icon Property Editor UI",
+      "element": "/App_Plugins/FaLinksPropertyEditor/dist/faicon-property-editor.js",
+      "meta": {
+        "label": "Font Awesome Icon",
+        "propertyEditorSchemaAlias": "FaIconPropertyEditor",
+        "icon": "icon-colorpicker",
+        "group": "pickers"
+      }
+    },
+    {
+      "type": "propertyEditorSchema",
+      "alias": "FaIconPropertyEditor",
+      "name": "Font Awesome Icon",
+      "meta": {
+        "defaultPropertyEditorUiAlias": "FaIcon.PropertyEditorUi"
+      },
+      "settingsEditorSchema": [
+        {
+          "key": "minNumber",
+          "label": "Minimum number of items",
+          "description": "",
+          "propertyEditorUiAlias": "Umb.PropertyEditorUi.Integer"
+        },
+        {
+          "key": "maxNumber",
+          "label": "Maximum number of items",
+          "description": "",
+          "propertyEditorUiAlias": "Umb.PropertyEditorUi.Integer"
+        }
+      ]
+    },
+    {
+      "type": "modal",
+      "alias": "FaIcon.Picker.Modal",
+      "name": "Font Awesome Icon Picker Modal",
+      "element": "/App_Plugins/FaLinksPropertyEditor/dist/faicon-picker-modal.js"
+    }
+  ]
+}

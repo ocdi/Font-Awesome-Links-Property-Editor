@@ -1,8 +1,8 @@
-﻿using FaLinksPropertyEditor.Models;
-using Newtonsoft.Json;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using FaLinksPropertyEditor.Models;
+using Newtonsoft.Json;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.PropertyEditors;
@@ -13,15 +13,15 @@ namespace FaLinksPropertyEditor.PropertyValueConverters
 {
     class FaLinksPropertyValueConverter : PropertyValueConverterBase
     {
-
         private readonly IPublishedSnapshotAccessor _publishedSnapshotAccessor;
-
 
         public FaLinksPropertyValueConverter(IPublishedSnapshotAccessor publishedSnapshotAccessor)
         {
-            _publishedSnapshotAccessor = publishedSnapshotAccessor ?? throw new ArgumentNullException(nameof(publishedSnapshotAccessor));
+            _publishedSnapshotAccessor =
+                publishedSnapshotAccessor
+                ?? throw new ArgumentNullException(nameof(publishedSnapshotAccessor));
         }
-        
+
         /// <summary>
         /// Gets a value indicating whether the converter supports a property type.
         /// </summary>
@@ -30,36 +30,48 @@ namespace FaLinksPropertyEditor.PropertyValueConverters
         public override bool IsConverter(IPublishedPropertyType propertyType) =>
             (propertyType.EditorAlias).Equals("FaLinksPropertyEditor");
 
-
         /// <summary>
         /// Gets the type of values returned by the converter.
         /// </summary>
         /// <param name="propertyType">The property type.</param>
         /// <returns>The CLR type of values returned by the converter.</returns>
-        public override Type GetPropertyValueType(IPublishedPropertyType propertyType)
-            => GetMaxNumber(propertyType.DataType.Configuration) == 1 ?
-                typeof(FaLink) :
-                typeof(IEnumerable<FaLink>);
+        public override Type GetPropertyValueType(IPublishedPropertyType propertyType) =>
+            GetMaxNumber(propertyType.DataType.ConfigurationObject) == 1
+                ? typeof(FaLink)
+                : typeof(IEnumerable<FaLink>);
 
-        public override PropertyCacheLevel GetPropertyCacheLevel(IPublishedPropertyType propertyType) =>
-            PropertyCacheLevel.Snapshot;
+        public override PropertyCacheLevel GetPropertyCacheLevel(
+            IPublishedPropertyType propertyType
+        ) => PropertyCacheLevel.Snapshot;
 
-        public override bool? IsValue(object value, PropertyValueLevel level) => value?.ToString() != "[]";
+        public override bool? IsValue(object value, PropertyValueLevel level) =>
+            value?.ToString() != "[]";
 
-        public override object ConvertSourceToIntermediate(IPublishedElement owner, IPublishedPropertyType propertyType,
-            object source, bool preview) => source?.ToString();
+        public override object ConvertSourceToIntermediate(
+            IPublishedElement owner,
+            IPublishedPropertyType propertyType,
+            object source,
+            bool preview
+        ) => source?.ToString();
 
-        public override object ConvertIntermediateToObject(IPublishedElement owner, IPublishedPropertyType propertyType,
-            PropertyCacheLevel referenceCacheLevel, object inter, bool preview)
+        public override object ConvertIntermediateToObject(
+            IPublishedElement owner,
+            IPublishedPropertyType propertyType,
+            PropertyCacheLevel referenceCacheLevel,
+            object inter,
+            bool preview
+        )
         {
-            var maxNumber = GetMaxNumber(propertyType.DataType.Configuration);
+            var maxNumber = GetMaxNumber(propertyType.DataType.ConfigurationObject);
             if (inter == null)
             {
                 return maxNumber == 1 ? null : Enumerable.Empty<FaLink>();
             }
             var faLinks = new List<FaLink>();
-            var faLinkDtos = JsonConvert.DeserializeObject<IEnumerable<FaLinkDto>>(inter.ToString()).ToList();
-        
+            var faLinkDtos = JsonConvert
+                .DeserializeObject<IEnumerable<FaLinkDto>>(inter.ToString())
+                .ToList();
+
             foreach (var faLinkDto in faLinkDtos)
             {
                 var links = new List<Link>();
@@ -70,15 +82,22 @@ namespace FaLinksPropertyEditor.PropertyValueConverters
 
                     if (dto.Udi != null)
                     {
-                        type = dto.Udi.EntityType == UdiEntityType.Media
-                            ? LinkType.Media
-                            : LinkType.Content;
+                        type =
+                            dto.Udi.EntityType == UdiEntityType.Media
+                                ? LinkType.Media
+                                : LinkType.Content;
 
-                        if (!_publishedSnapshotAccessor.TryGetPublishedSnapshot(out var publishedSnapshot)) continue;
+                        if (
+                            !_publishedSnapshotAccessor.TryGetPublishedSnapshot(
+                                out var publishedSnapshot
+                            )
+                        )
+                            continue;
 
-                        var content = type == LinkType.Media
-                            ? publishedSnapshot.Media.GetById(preview, dto.Udi.Guid)
-                            : publishedSnapshot.Content.GetById(preview, dto.Udi.Guid);
+                        var content =
+                            type == LinkType.Media
+                                ? publishedSnapshot.Media.GetById(preview, dto.Udi.Guid)
+                                : publishedSnapshot.Content.GetById(preview, dto.Udi.Guid);
 
                         if (content == null || content.ItemType == PublishedItemType.Element)
                         {
@@ -99,10 +118,12 @@ namespace FaLinksPropertyEditor.PropertyValueConverters
                         }
                     );
                 }
-                faLinks.Add(new FaLink(faLinkDto,links));
+                faLinks.Add(new FaLink(faLinkDto, links));
             }
-            if (maxNumber == 1) return faLinks.FirstOrDefault();
-            if (maxNumber > 0) return faLinks.Take(maxNumber);
+            if (maxNumber == 1)
+                return faLinks.FirstOrDefault();
+            if (maxNumber > 0)
+                return faLinks.Take(maxNumber);
             return faLinks;
         }
 

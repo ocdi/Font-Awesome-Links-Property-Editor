@@ -1,11 +1,10 @@
-﻿using Newtonsoft.Json;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.PropertyEditors;
 using FaIcon = FaLinksPropertyEditor.Models.FaIcon;
-
 
 namespace FaLinksPropertyEditor.PropertyValueConverters
 {
@@ -24,33 +23,46 @@ namespace FaLinksPropertyEditor.PropertyValueConverters
         /// </summary>
         /// <param name="propertyType">The property type.</param>
         /// <returns>The CLR type of values returned by the converter.</returns>
-        public override Type GetPropertyValueType(IPublishedPropertyType propertyType)
-        =>
-            GetMaxNumber(propertyType.DataType.Configuration) == 1
+        public override Type GetPropertyValueType(IPublishedPropertyType propertyType) =>
+            GetMaxNumber(propertyType.DataType.ConfigurationObject) == 1
                 ? typeof(FaIcon)
                 : typeof(IEnumerable<FaIcon>);
-        
 
-        public override PropertyCacheLevel GetPropertyCacheLevel(IPublishedPropertyType propertyType) =>
-            PropertyCacheLevel.Snapshot;
+        public override PropertyCacheLevel GetPropertyCacheLevel(
+            IPublishedPropertyType propertyType
+        ) => PropertyCacheLevel.Snapshot;
 
-        public override bool? IsValue(object value, PropertyValueLevel level) => value?.ToString() != "[]";
+        public override bool? IsValue(object value, PropertyValueLevel level) =>
+            value?.ToString() != "[]";
 
-        public override object ConvertSourceToIntermediate(IPublishedElement owner, IPublishedPropertyType propertyType,
-            object source, bool preview) => source?.ToString();
+        public override object ConvertSourceToIntermediate(
+            IPublishedElement owner,
+            IPublishedPropertyType propertyType,
+            object source,
+            bool preview
+        ) => source?.ToString();
 
-        public override object ConvertIntermediateToObject(IPublishedElement owner, IPublishedPropertyType propertyType,
-            PropertyCacheLevel referenceCacheLevel, object inter, bool preview)
+        public override object ConvertIntermediateToObject(
+            IPublishedElement owner,
+            IPublishedPropertyType propertyType,
+            PropertyCacheLevel referenceCacheLevel,
+            object inter,
+            bool preview
+        )
         {
-            var maxNumber = GetMaxNumber(propertyType.DataType.Configuration);
+            var maxNumber = GetMaxNumber(propertyType.DataType.ConfigurationObject);
             if (inter == null)
             {
                 return maxNumber == 1 ? null : Enumerable.Empty<FaIcon>();
             }
-            var faIcons = JsonConvert.DeserializeObject<IEnumerable<FaIcon>>(inter.ToString()).ToList();
-   
-            if (maxNumber == 1) return faIcons.FirstOrDefault();
-            if (maxNumber > 0) return faIcons.Take(maxNumber);
+            var faIcons = JsonConvert
+                .DeserializeObject<IEnumerable<FaIcon>>(inter.ToString())
+                .ToList();
+
+            if (maxNumber == 1)
+                return faIcons.FirstOrDefault();
+            if (maxNumber > 0)
+                return faIcons.Take(maxNumber);
             return faIcons;
         }
 
@@ -59,7 +71,7 @@ namespace FaLinksPropertyEditor.PropertyValueConverters
             var json = JsonConvert.SerializeObject(configuration);
             var maxNumber = 0;
             var config = JsonConvert.DeserializeObject<Dictionary<string, int>>(json);
-            if(config.ContainsKey("maxNumber"))
+            if (config.ContainsKey("maxNumber"))
             {
                 maxNumber = config["maxNumber"];
             }
