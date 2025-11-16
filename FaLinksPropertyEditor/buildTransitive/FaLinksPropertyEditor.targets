@@ -1,0 +1,26 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <FaLinksPropertyEditorContentFilesPath>$(MSBuildThisFileDirectory)..\App_Plugins\FaLinksPropertyEditor\**\*.*</FaLinksPropertyEditorContentFilesPath>
+  </PropertyGroup>
+  <Target Name="CopyFaLinksPropertyEditorAssets" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <FaLinksPropertyEditorContentFiles Include="$(FaLinksPropertyEditorContentFilesPath)" />
+    </ItemGroup>
+    <Message
+      Text="Copying FaLinksPropertyEditor files: $(FaLinksPropertyEditorContentFilesPath) - #@(FaLinksPropertyEditorContentFiles-&gt;Count()) files"
+      Importance="high"
+    />
+    <Copy
+      SourceFiles="@(FaLinksPropertyEditorContentFiles)"
+      DestinationFiles="@(FaLinksPropertyEditorContentFiles-&gt;'$(MSBuildProjectDirectory)\App_Plugins\FaLinksPropertyEditor\%(RecursiveDir)%(Filename)%(Extension)')"
+      SkipUnchangedFiles="true"
+    />
+  </Target>
+  <Target Name="ClearFaLinksPropertyEditorAssets" BeforeTargets="Clean">
+    <ItemGroup>
+      <FaLinksPropertyEditorDir Include="$(MSBuildProjectDirectory)\App_Plugins\FaLinksPropertyEditor\" />
+    </ItemGroup>
+    <Message Text="Clear old FaLinksPropertyEditor data" Importance="high" />
+    <RemoveDir Directories="@(FaLinksPropertyEditorDir)" />
+  </Target>
+</Project>
